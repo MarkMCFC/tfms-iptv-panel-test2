@@ -1,0 +1,10 @@
+name = "tfms-iptv-panel-test2"
+main = "src/index.js"
+compatibility_date = "2026-05-27"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tfms-db"
+
+[[kv_namespaces]]
+binding = "KV_CONNECTIONS"

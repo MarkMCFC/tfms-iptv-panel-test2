@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TFMS IPTV Panel</title>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+
+:root{
+  --bg:#f4f5f7;
+  --card:#fff;
+  --text:#333;
+  --header:#1a1f2c;
+  --border:#e2e8f0;
+  --input:#fff;
+  --tableHead:#edf2f7;
+}
+
+body.dark{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#f1f5f9;
+  --header:#020617;
+  --border:#334155;
+  --input:#0f172a;
+  --tableHead:#1e293b;
+}
+
+body{
+  font-family:system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  margin:0;
+  padding:20px;
+  transition:.3s;
+}
+
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+}
+
+header{
+  background:var(--header);
+  color:#fff;
+  padding:20px;
+  border-radius:8px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:8px;
+  box-shadow:0 2px 4px rgba(0,0,0,.05);
+  margin-bottom:20px;
+}
+
+button{
+  background:#2563eb;
+  color:#fff;
+  border:0;
+  padding:8px 14px;
+  border-radius:4px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+.btn-danger{
+  background:#dc2626;
+}
+
+.btn-success{
+  background:#16a34a;
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+
+.tab-btn{
+  background:var(--tableHead);
+  color:var(--text);
+}
+
+.tab-btn.active{
+  background:#2563eb;
+  color:white;
+}
+
+.tab-content{
+  display:none;
+}
+
+.tab-content.active{
+  display:block;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+th,td{
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+
+th{
+  background:var(--tableHead);
+}
+
+input,select,textarea{
+  width:100%;
+  padding:8px;
+  margin:4px 0 10px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--input);
+  color:var(--text);
+  box-sizing:border-box;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.xc-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+
+.xc-card{
+  padding:18px;
+  border-radius:10px;
+  color:white;
+}
+
+.xc-card.blue{
+  background:linear-gradient(135deg,#2563eb,#1e40af);
+}
+
+.xc-card.green{
+  background:linear-gradient(135deg,#16a34a,#065f46);
+}
+
+.xc-card.purple{
+  background:linear-gradient(135deg,#7c3aed,#4c1d95);
+}
+
+.xc-card.orange{
+  background:linear-gradient(135deg,#f97316,#c2410c);
+}
+
+.xc-title{
+  font-size:13px;
+  opacity:.85;
+}
+
+.xc-value{
+  font-size:28px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.badge{
+  display:inline-block;
+  padding:2px 6px;
+  border-radius:4px;
+  font-size:11px;
+  font-weight:700;
+  color:#fff;
+  background:#64748b;
+}
+
+@media(max-width:900px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .xc-grid{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+@media(max-width:500px){
+  .xc-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<h1>TFMS IPTV Panel</h1>
+
+<div style="display:flex; gap:10px;">
+
+<button onclick="toggleTheme()" id="themeBtn">
+🌙
+</button>
+
+<button
+  onclick="window.location='/logout'"
+  style="background:#dc2626;"
+>
+Logout
+</button>
+
+</div>
+
+</header>
+
+<div class="tabs">
+
+<button
+  class="tab-btn active"
+  onclick="switchTab('overviewTab', this)"
+>
+Dashboard
+</button>
+
+<button
+  class="tab-btn"
+  onclick="switchTab('usersTab', this)"
+>
+Users
+</button>
+
+<button
+  class="tab-btn"
+  onclick="switchTab('streamsTab', this)"
+>
+Streams
+</button>
+
+<button
+  class="tab-btn"
+  onclick="switchTab('proxiesTab', this)"
+>
+Proxies
+</button>
+
+<button
+  class="tab-btn"
+  onclick="switchTab('settingsTab', this)"
+>
+Settings
+</button>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="overviewTab" class="tab-content active">
+
+<div class="card">
+
+<div class="xc-grid">
+
+<div class="xc-card blue">
+<div class="xc-title">Users</div>
+<div class="xc-value" id="totalUsers">0</div>
+</div>
+
+<div class="xc-card green">
+<div class="xc-title">Streams</div>
+<div class="xc-value" id="totalStreams">0</div>
+</div>
+
+<div class="xc-card purple">
+<div class="xc-title">Proxies</div>
+<div class="xc-value" id="totalProxies">0</div>
+</div>
+
+<div class="xc-card orange">
+<div class="xc-title">Status</div>
+<div class="xc-value">ONLINE</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- USERS -->
+
+<div id="usersTab" class="tab-content">
+
+<div class="card">
+
+<h2>Create User</h2>
+
+<input type="hidden" id="userId">
+
+<input
+  type="text"
+  id="username"
+  placeholder="Username"
+>
+
+<input
+  type="text"
+  id="password"
+  placeholder="Password"
+>
+
+<input
+  type="number"
+  id="maxConnections"
+  value="1"
+  min="1"
+>
+
+<input type="date" id="userExp">
+
+<select id="userStatus">
+<option value="active">Active</option>
+<option value="disabled">Disabled</option>
+</select>
+
+<button onclick="saveUser()">
+Save User
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Users</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Username</th>
+<th>Status</th>
+<th>Connections</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody id="userTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- STREAMS -->
+
+<div id="streamsTab" class="tab-content">
+
+<div class="card">
+
+<h2>Add Stream</h2>
+
+<input
+  type="text"
+  id="streamName"
+  placeholder="Stream Name"
+>
+
+<input
+  type="text"
+  id="streamUrlInput"
+  placeholder="Stream URL"
+>
+
+<input
+  type="text"
+  id="streamCategory"
+  placeholder="Category"
+>
+
+<button onclick="saveStream()">
+Save Stream
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Streams</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Category</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody id="streamTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- PROXIES -->
+
+<div id="proxiesTab" class="tab-content">
+
+<div class="card">
+
+<h2>Add Proxy</h2>
+
+<input
+  type="text"
+  id="proxyName"
+  placeholder="Proxy Name"
+>
+
+<input
+  type="text"
+  id="proxyUrl"
+  placeholder="Proxy URL"
+>
+
+<button onclick="addProxy()">
+Add Proxy
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Proxy Servers</h2>
+
+<div id="proxyContainer"></div>
+
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+
+<div id="settingsTab" class="tab-content">
+
+<div class="card">
+
+<h2>Admin Settings</h2>
+
+<input
+  type="text"
+  id="adminUser"
+  placeholder="Admin Username"
+>
+
+<input
+  type="password"
+  id="adminPass"
+  placeholder="Admin Password"
+>
+
+<button onclick="saveSettings()">
+Save Settings
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function switchTab(tabId, button){
+
+  document.querySelectorAll('.tab-content')
+    .forEach(tab => tab.classList.remove('active'));
+
+  document.querySelectorAll('.tab-btn')
+    .forEach(btn => btn.classList.remove('active'));
+
+  document.getElementById(tabId)
+    .classList.add('active');
+
+  button.classList.add('active');
+}
+
+function applyTheme(theme){
+
+  if(theme === 'dark'){
+    document.body.classList.add('dark');
+    document.getElementById('themeBtn').innerHTML = '☀️';
+  } else {
+    document.body.classList.remove('dark');
+    document.getElementById('themeBtn').innerHTML = '🌙';
+  }
+}
+
+function toggleTheme(){
+
+  const current =
+    localStorage.getItem('theme') || 'light';
+
+  const next =
+    current === 'light'
+      ? 'dark'
+      : 'light';
+
+  localStorage.setItem('theme', next);
+
+  applyTheme(next);
+}
+
+applyTheme(
+  localStorage.getItem('theme') || 'light'
+);
+
+async function loadData(){
+
+  const res = await fetch('/api/data');
+
+  if(res.status === 401){
+    return window.location.reload();
+  }
+
+  const data = await res.json();
+
+  document.getElementById('totalUsers')
+    .textContent = data.users.length;
+
+  document.getElementById('totalStreams')
+    .textContent = data.streams.length;
+
+  document.getElementById('totalProxies')
+    .textContent = data.proxies.length;
+
+  const userTable =
+    document.getElementById('userTable');
+
+  userTable.innerHTML = '';
+
+  data.users.forEach(u => {
+
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${u.username}</td>
+      <td>${u.status}</td>
+      <td>${u.active_connections}/${u.max_connections}</td>
+      <td>
+        <button onclick="deleteUser(${u.id})">
+          Delete
+        </button>
+      </td>
+    `;
+
+    userTable.appendChild(tr);
+
+  });
+
+  const streamTable =
+    document.getElementById('streamTable');
+
+  streamTable.innerHTML = '';
+
+  data.streams.forEach(s => {
+
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td>${s.category}</td>
+      <td>
+        <button onclick="deleteStream(${s.id})">
+          Delete
+        </button>
+      </td>
+    `;
+
+    streamTable.appendChild(tr);
+
+  });
+
+  const proxyContainer =
+    document.getElementById('proxyContainer');
+
+  proxyContainer.innerHTML = '';
+
+  data.proxies.forEach(p => {
+
+    const div = document.createElement('div');
+
+    div.className = 'card';
+
+    div.style.marginBottom = '10px';
+
+    div.innerHTML = `
+      <strong>${p.name}</strong><br>
+      <small>${p.url}</small><br><br>
+
+      <button onclick="deleteProxy(${p.id})">
+        Delete
+      </button>
+    `;
+
+    proxyContainer.appendChild(div);
+
+  });
+
+}
+
+async function postData(url, data){
+
+  await fetch(url, {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify(data)
+  });
+
+  loadData();
+}
+
+function saveUser(){
+
+  postData('/api/users/add', {
+    username:
+      document.getElementById('username').value,
+
+    password:
+      document.getElementById('password').value,
+
+    exp_date:
+      document.getElementById('userExp').value,
+
+    status:
+      document.getElementById('userStatus').value,
+
+    max_connections:
+      parseInt(
+        document.getElementById('maxConnections').value
+      ) || 1
+  });
+
+}
+
+function deleteUser(id){
+
+  if(confirm('Delete user?')){
+
+    postData('/api/users/delete', { id });
+
+  }
+
+}
+
+function saveStream(){
+
+  postData('/api/streams/add', {
+
+    name:
+      document.getElementById('streamName').value,
+
+    url:
+      document.getElementById('streamUrlInput').value,
+
+    category:
+      document.getElementById('streamCategory').value
+
+  });
+
+}
+
+function deleteStream(id){
+
+  if(confirm('Delete stream?')){
+
+    postData('/api/streams/delete', { id });
+
+  }
+
+}
+
+function addProxy(){
+
+  postData('/api/proxies/add', {
+
+    name:
+      document.getElementById('proxyName').value,
+
+    url:
+      document.getElementById('proxyUrl').value
+
+  });
+
+}
+
+function deleteProxy(id){
+
+  if(confirm('Delete proxy?')){
+
+    postData('/api/proxies/delete', { id });
+
+  }
+
+}
+
+function saveSettings(){
+
+  postData('/api/settings/save', {
+
+    admin_user:
+      document.getElementById('adminUser').value,
+
+    admin_pass:
+      document.getElementById('adminPass').value
+
+  });
+
+  alert('Settings Saved');
+
+}
+
+loadData();
+
+setInterval(loadData, 120000);
+
+</script>
+
+</body>
+</html>
